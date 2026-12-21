@@ -41,3 +41,21 @@ func (s *Store) Delete(key string) {
 	delete(s.data, key)
 
 }
+
+
+func (s *Store) Len() int {
+	return len(s.data)
+}
+
+
+
+func (s *Store) Rename(oldKey,newKey string) {
+	s.data[newKey] = s.data[oldKey]
+	delete(s.data,oldKey)
+}
+
+func (s *Store) Pop(key string) (string,bool) {
+	val,ok := s.data[key]
+	delete(s.data,key)
+	return val,ok
+}
