@@ -1,12 +1,11 @@
 package main
 
-import "fmt"
+
 
 func main() {
-	s := NewStore()
-	s.Set("a", "10")
+	kvStore := NewStore(20)
 
-	_, exists := s.Get("a")
+	kvStore.SetKeyWithEncryption("a","hey can you see me")
 
-	fmt.Print(exists)
+
 }

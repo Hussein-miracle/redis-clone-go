@@ -1,13 +1,14 @@
 package main
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 )
 
 
 func TestKeys_ReturnsAllKeysSorted(t *testing.T)  {
-	store := NewStore()
+	store := NewStore(3)
 	store.Set("charlie","3")
 	store.Set("alpha","1")
 	store.Set("bravo","2")
@@ -25,7 +26,7 @@ func TestKeys_ReturnsAllKeysSorted(t *testing.T)  {
 
 
 func TestKeys_EmptyStore(t *testing.T)  {
-	s := NewStore()
+	s := NewStore(3)
 	keys := s.Keys()
 
 
@@ -35,22 +36,28 @@ func TestKeys_EmptyStore(t *testing.T)  {
 
 }
 
+func TestSetGet_EmptyKeys(t *testing.T)  {
+	s := NewStore(3)
 
+	if _,err := s.Get(""); err == nil || !errors.Is(err,ErrorEmptyKey) {
+		t.Error("Get() failed")
+	}
+}
 
 
 func TestSetGet_RoundTrip(t *testing.T)  {
-	newStore := NewStore()
+	newStore := NewStore(3)
 
 	newStore.Set("foo","bar")
 
-	v,ok := newStore.Get("foo")
+	v,err := newStore.Get("foo")
 
-	if !ok || v != "bar" {
+	if err != nil || v != "bar" {
 		t.Errorf("Get() on store failed")
 	}
 
 
-	if val, ok := newStore.Get("bar"); ok || val != "" {
+	if v, err := newStore.Get("bar"); err == nil || v != "" {
 		t.Errorf("Get() on store failed")
 	}
 }
@@ -72,7 +79,7 @@ func TestDelete(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			store := NewStore()
+			store := NewStore(3)
 			for k, v := range tc.setup {
 				store.Set(k, v)
 			}
@@ -83,7 +90,7 @@ func TestDelete(t *testing.T) {
 				t.Errorf("after Delete(%q): Len() = %d, want %d", tc.deleteKey, got, tc.wantLen)
 			}
 
-			if _, ok := store.Get(tc.deleteKey); ok {
+			if _, err := store.Get(tc.deleteKey); err == nil {
 				t.Errorf("after Delete(%q): key still present", tc.deleteKey)
 			}
 		})
