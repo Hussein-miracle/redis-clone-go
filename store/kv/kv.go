@@ -1,16 +1,14 @@
-package main
+package kv
 
 import (
-	"encoding/base64"
-	"errors"
 	"fmt"
 	"slices"
-	_ "sort"
+	"strings"
+
+	"github.com/Hussein-miracle/redis-clone-go/store"
 )
 
-var ErrorKeyDoesNotExist error = errors.New("key does not exist")
-var ErrorEmptyKey error = errors.New("key to check or access is empty, key is mandatory")
-var ErrorMaxCapacityReached error = errors.New("max capacity reached")
+
 type RedisStore struct {
 	data map[string]string
 	maxSize int
@@ -37,7 +35,7 @@ func (s *RedisStore) Keys() []string {
 func (s *RedisStore) Get(key string) (string, error) {
 
 	if len(key) == 0 {
-		return "",ErrorEmptyKey
+		return "",store.ErrorEmptyKey
 	}
 
 	value, ok := s.data[key]
@@ -50,8 +48,9 @@ func (s *RedisStore) Get(key string) (string, error) {
 }
 
 func (s *RedisStore) Set(key, value string) (error) {
+	key = strings.TrimSpace(key)
 	if key == "" {
-		return ErrorEmptyKey
+		return store.ErrorEmptyKey
 	}
 
 	len := s.Len()
@@ -59,7 +58,7 @@ func (s *RedisStore) Set(key, value string) (error) {
 	_,exists := s.data[key]
 
 	if len >= s.maxSize  && !exists {
-		return fmt.Errorf("Set(%q); %w",key,ErrorMaxCapacityReached)
+		return fmt.Errorf("Set(%q); %w",key,store.ErrorMaxCapacityReached)
 	}
 
 	s.data[key] = value
@@ -90,13 +89,3 @@ func (s *RedisStore) Pop(key string) (string,bool) {
 	return val,ok
 }
 
-
-func (s *RedisStore) SetKeyWithEncryption(key,value string) (string,error)  {
-	encoded := base64.StdEncoding.EncodeToString([]byte(value))
-
-	if err := s.Set(key,encoded); err != nil {
-		return "",err
-	}
-
-	return s.Get(key)
-}

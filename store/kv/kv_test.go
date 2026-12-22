@@ -1,9 +1,10 @@
-package main
+package kv
 
 import (
 	"errors"
 	"reflect"
 	"testing"
+	"github.com/Hussein-miracle/redis-clone-go/store"
 )
 
 
@@ -39,7 +40,7 @@ func TestKeys_EmptyStore(t *testing.T)  {
 func TestSetGet_EmptyKeys(t *testing.T)  {
 	s := NewStore(3)
 
-	if _,err := s.Get(""); err == nil || !errors.Is(err,ErrorEmptyKey) {
+	if _,err := s.Get(""); err == nil || !errors.Is(err,store.ErrorEmptyKey) {
 		t.Error("Get() failed")
 	}
 }
