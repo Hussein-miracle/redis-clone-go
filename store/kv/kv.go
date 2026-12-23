@@ -2,26 +2,28 @@ package kv
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
+	// "time"
 
 	"github.com/Hussein-miracle/redis-clone-go/store"
 )
 
 
-type RedisStore struct {
+type KVStore struct {
 	data map[string]string
 	maxSize int
 }
 
-func NewStore(size int) *RedisStore {
-	return &RedisStore{
+func NewStore(size int) *KVStore {
+	return &KVStore{
 		data: make(map[string]string),
 		maxSize: size,
 	}
 }
 
-func (s *RedisStore) Keys() []string {
+func (s *KVStore) Keys() []string {
 	keys := make([]string,0,len(s.data))
 
 	for k := range s.data {
@@ -32,7 +34,7 @@ func (s *RedisStore) Keys() []string {
 	return keys
 }
 
-func (s *RedisStore) Get(key string) (string, error) {
+func (s *KVStore) Get(key string) (string, error) {
 
 	if len(key) == 0 {
 		return "",store.ErrorEmptyKey
@@ -47,13 +49,14 @@ func (s *RedisStore) Get(key string) (string, error) {
 	return value, nil
 }
 
-func (s *RedisStore) Set(key, value string) (error) {
+func (s *KVStore) Set(key, value string) (error) {
 	key = strings.TrimSpace(key)
 	if key == "" {
 		return store.ErrorEmptyKey
 	}
 
 	len := s.Len()
+
 
 	_,exists := s.data[key]
 
@@ -66,26 +69,40 @@ func (s *RedisStore) Set(key, value string) (error) {
 	return  nil
 }
 
-func (s *RedisStore) Delete(key string) {
-	delete(s.data, key)
-
+func (s *KVStore) Clone() *KVStore {
+	copy := map[string]string{}
+	maps.Copy(copy, s.data)
+	c := KVStore{
+		data: copy,
+		maxSize: s.maxSize,
+	}
+	return &c
 }
 
-
-func (s *RedisStore) Len() int {
+func (s *KVStore) Len() int {
 	return len(s.data)
 }
 
 
 
-func (s *RedisStore) Rename(oldKey,newKey string) {
+func (s *KVStore) Rename(oldKey,newKey string) {
 	s.data[newKey] = s.data[oldKey]
 	delete(s.data,oldKey)
 }
 
-func (s *RedisStore) Pop(key string) (string,bool) {
+func (s *KVStore) Pop(key string) (string,bool) {
 	val,ok := s.data[key]
 	delete(s.data,key)
 	return val,ok
 }
+
+func (s *KVStore) Delete(key string) {
+	delete(s.data, key)
+}
+
+
+
+
+
+
 

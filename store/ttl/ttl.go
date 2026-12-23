@@ -19,7 +19,7 @@ type ttlEntry struct {
 	expiresAt time.Time
 }
 
-func NewTTLStore(ttl time.Duration) *TTLStore {
+func NewStore(ttl time.Duration) *TTLStore {
 	return &TTLStore{
 		data: make(map[string]ttlEntry),
 		ttl: ttl,
@@ -28,7 +28,7 @@ func NewTTLStore(ttl time.Duration) *TTLStore {
 
 func (t *TTLStore) Set(key, value string) error {
 	key = strings.TrimSpace(key)
-	
+
 	if key == "" {
 		return store.ErrorEmptyKey
 	}

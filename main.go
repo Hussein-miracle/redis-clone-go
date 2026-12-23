@@ -3,7 +3,7 @@ package main
 import (
 	"encoding/base64"
 	"fmt"
-	// "time"
+
 	"github.com/Hussein-miracle/redis-clone-go/store"
 	"github.com/Hussein-miracle/redis-clone-go/store/kv"
 	// "github.com/Hussein-miracle/redis-clone-go/store/ttl"
@@ -13,35 +13,44 @@ import (
 
 
 func main() {
-	plain := kv.NewStore(20)
-	logger := NewLoggerMiddleware(plain)
-	metrics := NewMetricsMiddleware(logger)
 
-	encrypted, err := SetKeyWithEncryption(metrics,"a", "hey can you see me")
 
-	if err != nil {
-		fmt.Println(err)
-		return
+	cmds := []Command{
+		{Op: "SET",Key: "env",Value: "production"},
+		{Op: "SET",Key: "version",Value: "0.0.1"},
+		{Op: "SET",Key: "debug",Value: "true"},
+		{Op: "GET",Key: "env"},
+		{Op: "SET",Key: "region",Value: "eu-west-1"},
+		{Op: "GET",Key: "version"},
 	}
 
-
-	fmt.Println(encrypted)
-
-	metrics.Report()
-
-	// ttlStore := ttl.NewTTLStore(time.Second * 2)
-
-	// encryptedTTLValue, err := SetKeyWithEncryption(ttlStore,"b", "ttl encrypted msg")
-
-	// if err != nil {
-	// 	fmt.Println(err)
-	// 	return
-	// }
+	s := kv.NewStore(10)
 
 
-	// fmt.Println(encryptedTTLValue)
+	RestoreOnBoot(s,cmds)
 
+	// kvStore := kv.NewStore(20)
+	// PopulateDefaults(kvStore)
+	// wg.Wait()
 
+	fmt.Println("restored store size:",s.Len())
+	fmt.Println("keys:",s.Keys())
+}
+
+func PopulateDefaults(engine store.StorageEngine) error {
+	defaults := map[string]string{
+		"env":"development",
+		"version":"0.0.1",
+		"debug":"true",
+	}
+
+	for k,v := range defaults {
+		if err := engine.Set(k,v); err != nil {
+			return fmt.Errorf("Error populating defaults: %w",err)
+		}
+	}
+
+	return nil
 }
 
 func CreateKVStore(size int) store.StorageEngine {
@@ -63,3 +72,4 @@ func SetKeyWithEncryption(s store.StorageEngine,key,value string) (string,error)
 
 	return s.Get(key)
 }
+
