@@ -3,6 +3,7 @@ package ttl
 import (
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -85,3 +86,37 @@ func (t *TTLStore) Len() int {
 
 
 
+
+
+func (s *TTLStore) Incr(key string) (int, error) {
+	if key == "" {
+		return 0, store.ErrorEmptyKey
+	}
+
+	// var mu sync.Mutex
+
+	// mu.Lock()
+	// defer mu.Unlock()
+	// READ
+	raw, ok := s.data[key]
+
+	if !ok {
+		return 0, fmt.Errorf("INCR %q: %w", key, store.ErrorKeyDoesNotExist)
+	}
+
+	value, err := strconv.Atoi(raw.value)
+
+	if err != nil {
+		return 0, fmt.Errorf("INCR %q: %w", key, err)
+	}
+
+	// MODIFY
+	value += 1
+	time.Sleep(time.Microsecond)
+	
+	// WRITE
+	raw.value = strconv.Itoa(value)
+	s.data[key] = raw
+
+	return value, nil
+}

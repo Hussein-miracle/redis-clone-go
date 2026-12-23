@@ -14,27 +14,23 @@ import (
 
 func main() {
 
+	s := kv.NewStore(0)
 
-	cmds := []Command{
-		{Op: "SET",Key: "env",Value: "production"},
-		{Op: "SET",Key: "version",Value: "0.0.1"},
-		{Op: "SET",Key: "debug",Value: "true"},
-		{Op: "GET",Key: "env"},
-		{Op: "SET",Key: "region",Value: "eu-west-1"},
-		{Op: "GET",Key: "version"},
+	s.Set("pageviews","0")
+
+	const hits = 1000
+	cmds := make([]Command,hits)
+
+	for i := range cmds {
+		cmds[i] = Command{Op: "INCR",Key: "pageviews"}
 	}
-
-	s := kv.NewStore(10)
-
 
 	RestoreOnBoot(s,cmds)
 
-	// kvStore := kv.NewStore(20)
-	// PopulateDefaults(kvStore)
-	// wg.Wait()
+	got,_ := s.Get("pageviews")
 
-	fmt.Println("restored store size:",s.Len())
-	fmt.Println("keys:",s.Keys())
+	fmt.Printf("expected: %d\n",hits)
+	fmt.Printf("got: %s\n",got)
 }
 
 func PopulateDefaults(engine store.StorageEngine) error {
@@ -53,12 +49,12 @@ func PopulateDefaults(engine store.StorageEngine) error {
 	return nil
 }
 
-func CreateKVStore(size int) store.StorageEngine {
-	plain := kv.NewStore(size)
-	logger := NewLoggerMiddleware(plain)
-	metric := NewMetricsMiddleware(logger)
-	return metric
-}
+// func CreateKVStore(size int) store.StorageEngine {
+// 	plain := kv.NewStore(size)
+// 	logger := NewLoggerMiddleware(plain)
+// 	metric := NewMetricsMiddleware(logger)
+// 	return metric
+// }
 
 func SetKeyWithEncryption(s store.StorageEngine,key,value string) (string,error)  {
 	encoded := base64.StdEncoding.EncodeToString([]byte(value))

@@ -9,6 +9,7 @@ var ErrorMaxCapacityReached error = errors.New("max capacity reached")
 
 type StorageEngine interface {
 	Get(string) (string,error)
+	Incr(string) (int, error)
 	Set(key string, value string) error
 	Keys() []string
 	Len() int
